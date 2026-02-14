@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LegacyLens - Historical Document OCR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/umd/lucide.min.js"></script>
+  
+  <link id="heading-font-link" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link id="body-font-link" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['var(--font-heading-name)', 'serif'],
+            body: ['var(--font-body-name)', 'sans-serif'],
+          },
+          spacing: {
+            base: 'var(--space-base)',
+          },
+          borderRadius: {
+            small: 'var(--radius-small)',
+            large: 'var(--radius-large)',
+          },
+          boxShadow: {
+            custom: 'var(--shadow-custom)',
+            'custom-hover': 'var(--shadow-custom-hover)',
+          },
+          colors: {
+            background: {
+              50: '#fbfbfb',
+              100: '#f5f5f5',
+              200: '#e5e5e5',
+              300: '#d4d4d4',
+              400: '#a3a3a3',
+              500: '#737373',
+              600: '#525252',
+              700: '#404040',
+              800: '#262626',
+              900: '#171717',
+              950: '#0a0a0a',
+            },
+            primary: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+            },
+            secondary: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            },
+            neutral: {
+              50: '#fafafa',
+              100: '#f5f5f5',
+              200: '#e5e5e5',
+              300: '#d4d4d4',
+              400: '#a3a3a3',
+              500: '#737373',
+              600: '#525252',
+              700: '#404040',
+              800: '#262626',
+              900: '#171717',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --font-heading-name: 'Cinzel';
+      --font-body-name: 'Space Grotesk';
+      --font-heading: 'Cinzel', serif;
+      --font-body: 'Space Grotesk', sans-serif;
+      --letter-spacing-heading: 0.5px;
+      --letter-spacing-body: 0px;
+      --space-base: 1rem;
+      --radius-small: 4px;
+      --radius-large: 12px;
+      --border-width: 1px;
+      --shadow-color: 0 0 0;
+      --shadow-offset-x: 0px;
+      --shadow-offset-y: 4px;
+      --shadow-blur: 20px;
+      --shadow-spread: -2px;
+      --shadow-opacity: 0.5;
+      --shadow-custom: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+      --shadow-custom-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #171717; 
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #404040; 
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #525252; 
+    }
+    
+    @keyframes scan {
+      0% { top: 0%; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+    .scan-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: #0ea5e9;
+      box-shadow: 0 0 10px #0ea5e9, 0 0 20px #0ea5e9;
+      animation: scan 3s infinite linear;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="font-body bg-background-900 text-neutral-200" style="height: auto; min-height: 100%;">
+
+  <nav class="fixed w-full z-50 bg-background-900/80 backdrop-blur-md border-b border-neutral-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-20">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 flex items-center justify-center">
+             <img src="cam.png" alt="LegacyLens Logo" class="w-10 h-10 object-contain">
+                 </div>
+
+          <span class="font-heading text-2xl text-neutral-50 font-bold tracking-wider">Legacy<span class="text-primary-500">Lens</span></span>
+        </div>
+        <div class="hidden md:flex items-center space-x-8">
+          <a href="#" class="text-neutral-400 hover:text-primary-400 transition-colors text-sm uppercase tracking-widest">Technology</a>
+          <a href="#" class="text-neutral-400 hover:text-primary-400 transition-colors text-sm uppercase tracking-widest">Industries</a>
+          <a href="#" class="text-neutral-400 hover:text-primary-400 transition-colors text-sm uppercase tracking-widest">Pricing</a>
+          <button class="bg-neutral-800 hover:bg-neutral-700 text-neutral-50 px-6 py-2 rounded-small border border-neutral-700 transition-all text-sm uppercase tracking-widest">Log In</button>
+          <button class="bg-primary-600 hover:bg-primary-500 text-white px-6 py-2 rounded-small shadow-custom hover:shadow-custom-hover transition-all text-sm uppercase tracking-widest font-bold">Start Free Trial</button>
+        </div>
+        <div class="md:hidden">
+          <button class="text-neutral-400 hover:text-white">
+            <i data-lucide="menu" class="w-8 h-8"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden max-h-[900px]">
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+      <div class="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-primary-900/20 rounded-full blur-[120px]"></div>
+      <div class="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-secondary-900/20 rounded-full blur-[120px]"></div>
+      <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1532153975070-2e9ab71f1b14?q=80&w=2070&auto=format&fit=crop')] opacity-[0.03] bg-cover bg-center mix-blend-overlay"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <div class="space-y-8">
+          <h1 class="font-heading text-5xl lg:text-7xl text-neutral-50 leading-tight">
+            Decipher the <br>
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-400 to-primary-600">Unreadable</span>
+          </h1>
+          
+          <p class="text-lg text-neutral-400 max-w-xl leading-relaxed font-light">
+            Transform centuries-old handwritten manuscripts into searchable, editable digital text with our military-grade AI OCR engine. Preserving history, one pixel at a time.
+          </p>
+          
+          <div class="flex flex-col sm:flex-row gap-4 pt-4">
+            <button class="bg-primary-600 hover:bg-primary-500 text-white px-8 py-4 rounded-small shadow-custom hover:shadow-custom-hover transition-all flex items-center justify-center gap-2 group">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              <span class="font-bold tracking-wide">Upload Document</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+            <button class="bg-transparent hover:bg-neutral-800 text-neutral-300 border border-neutral-700 px-8 py-4 rounded-small transition-all flex items-center justify-center gap-2">
+              <i data-lucide="play-circle" class="w-5 h-5"></i>
+              <span class="tracking-wide">Watch Demo</span>
+            </button>
+          </div>
+          
+          <div class="pt-8 flex items-center gap-6 text-neutral-500 text-sm font-mono">
+            <div class="flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-secondary-500"></i>
+              <span>Latin & Greek Support</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-secondary-500"></i>
+              <span>Metadata Extraction</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="absolute -inset-4 bg-gradient-to-r from-primary-500/20 to-secondary-500/20 rounded-large blur-xl"></div>
+          <div class="relative bg-neutral-900 border border-neutral-700 rounded-large overflow-hidden shadow-2xl">
+            <div class="bg-neutral-800 border-b border-neutral-700 p-4 flex items-center justify-between">
+              <div class="flex gap-2">
+                <div class="w-3 h-3 rounded-full bg-red-500/50"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-500/50"></div>
+                <div class="w-3 h-3 rounded-full bg-green-500/50"></div>
+              </div>
+              <div class="text-xs font-mono text-neutral-500">processing_batch_042.pdf</div>
+            </div>
+            
+            <div class="grid grid-cols-2 h-[400px] relative">
+              <div class="relative overflow-hidden border-r border-neutral-700 bg-[#1a1a1a]">
+                <img src="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?q=80&w=2070&auto=format&fit=crop" alt="Old Manuscript" class="w-full h-full object-cover opacity-80 grayscale hover:grayscale-0 transition-all duration-700">
+                <div class="absolute inset-0 bg-primary-900/10 mix-blend-multiply"></div>
+                
+                <div class="scan-line"></div>
+              </div>
+              
+              <div class="bg-neutral-900 p-6 font-mono text-sm text-secondary-100 overflow-y-auto relative">
+                <div class="absolute top-0 left-0 w-full h-1 bg-secondary-500 shadow-[0_0_15px_rgba(14,165,233,0.5)]"></div>
+                <p class="leading-relaxed opacity-0 animate-[fadeIn_1s_ease-in_forwards_0.5s]">
+                  <span class="text-secondary-400">Analysis Complete...</span><br><br>
+                  <span class="text-neutral-500">// Header Extraction</span><br>
+                  <span class="text-primary-400">Date:</span> October 14th, 1842<br>
+                  <span class="text-primary-400">Location:</span> County of Westmoreland<br>
+                  <br>
+                  <span class="text-neutral-500">// Body Text</span><br>
+                  Know all men by these presents that I, <span class="bg-secondary-900/50 text-white px-1">Jeremiah Blackwood</span>, of the parish of Saint Mary, being of sound mind and memory, do hereby bequeath the northern estate to my eldest son...
+                  <br><br>
+                  <span class="text-neutral-500">// Confidence Score</span><br>
+                  <span class="text-green-400">98.4% Accuracy</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-24 bg-neutral-900 border-t border-neutral-800 max-h-[700px]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <h2 class="font-heading text-3xl md:text-4xl text-neutral-50 mb-4">Bridging Centuries with Silicon</h2>
+        <p class="text-neutral-400">Our proprietary neural networks are trained on millions of historical manuscripts, enabling recognition of archaic handwriting styles that baffle standard OCR.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-neutral-800/50 border border-neutral-700 p-8 rounded-large hover:border-primary-600/50 transition-colors group">
+          <h3 class="font-heading text-xl text-neutral-100 mb-3">Cursive & Script Recognition</h3>
+          <p class="text-neutral-400 text-sm leading-relaxed">From Spencerian script to Gothic blackletter, our engine deciphers complex handwriting styles with unprecedented accuracy.</p>
+        </div>
+
+        <div class="bg-neutral-800/50 border border-neutral-700 p-8 rounded-large hover:border-secondary-600/50 transition-colors group">
+          <h3 class="font-heading text-xl text-neutral-100 mb-3">Layout Preservation</h3>
+          <p class="text-neutral-400 text-sm leading-relaxed">Maintains the original structure of columns, tables, and marginalia, exporting to perfectly formatted PDFs or JSON.</p>
+        </div>
+
+        <div class="bg-neutral-800/50 border border-neutral-700 p-8 rounded-large hover:border-primary-600/50 transition-colors group">
+          <h3 class="font-heading text-xl text-neutral-100 mb-3">Multi-Lingual Archaic</h3>
+          <p class="text-neutral-400 text-sm leading-relaxed">Specialized models for Old English, Latin, French, Spanish, and German dialects dating back to the 15th century.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-24 bg-neutral-950 relative overflow-hidden max-h-[900px]">
+    <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-neutral-900 to-transparent"></div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid lg:grid-cols-2 gap-16 items-center">
+        <div>
+          <h2 class="font-heading text-3xl md:text-4xl text-neutral-50 mb-6">Empowering Research Across Industries</h2>
+          <p class="text-neutral-400 mb-8">Whether you are digitizing a national archive or tracing a family tree, our platform accelerates the discovery process.</p>
+          
+          <div class="space-y-6">
+            <div class="flex gap-4">
+         <div class="mt-1">
+           <img src="snow.png" 
+             alt="Star Icon" 
+              class="w-8 h-8 object-contain">
+                </div>
+                  <div>
+                <h4 class="text-neutral-100 font-bold mb-1">Archives & Museums</h4>
+                <p class="text-neutral-500 text-sm">
+                    Digitize millions of records in weeks, not decades. Make collections searchable for the public.
+                      </p>
+                        </div>
+                          </div>
+
+            
+                   <div class="flex gap-4">
+                  <div class="mt-1">
+                      <img src="snow.png" 
+                            alt="Star Icon" 
+                          class="w-8 h-8 object-contain">
+                         </div>
+              <div>
+                <h4 class="text-neutral-100 font-bold mb-1">Legal & Real Estate</h4>
+                <p class="text-neutral-500 text-sm">Extract property boundaries and ownership history from handwritten deeds and titles instantly.</p>
+              </div>
+            </div>
+            
+                       <div class="flex gap-4">
+                          <div class="mt-1">
+                          <img src="snow.png" 
+                             alt="Star Icon" 
+                             class="w-8 h-8 object-contain">
+                             </div>
+              <div>
+                <h4 class="text-neutral-100 font-bold mb-1">Genealogy</h4>
+                <p class="text-neutral-500 text-sm">Decipher birth, marriage, and death certificates to build accurate family trees with ease.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="relative">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-4 mt-8">
+              <img src="https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=2074&auto=format&fit=crop" class="rounded-large opacity-60 hover:opacity-100 transition-opacity duration-500 border border-neutral-800 shadow-lg" alt="Old books">
+            </div>
+            <div class="space-y-4">
+              <img src="https://images.unsplash.com/photo-1506784983877-45594efa4cbe?q=80&w=2068&auto=format&fit=crop" class="rounded-large opacity-60 hover:opacity-100 transition-opacity duration-500 border border-neutral-800 shadow-lg" alt="Library">
+              <img src="https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=2070&auto=format&fit=crop" class="rounded-large opacity-60 hover:opacity-100 transition-opacity duration-500 border border-neutral-800 shadow-lg" alt="Document">
+            </div>
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-neutral-950 via-transparent to-transparent pointer-events-none"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 bg-neutral-900 border-t border-neutral-800 max-h-[400px]">
+    <div class="max-w-4xl mx-auto px-4 text-center">
+      <h2 class="font-heading text-4xl text-neutral-50 mb-6">Ready to Unlock History?</h2>
+      <p class="text-neutral-400 mb-10 text-lg">Join over 500 universities and research institutions using our platform.</p>
+      
+      <div class="bg-neutral-800 p-2 rounded-large inline-flex flex-col sm:flex-row gap-2 border border-neutral-700">
+        <input type="email" placeholder="Enter your email address" class="bg-neutral-900 text-neutral-200 px-6 py-3 rounded-small outline-none border border-neutral-700 focus:border-primary-500 w-full sm:w-80 placeholder-neutral-600">
+        <button class="bg-primary-600 hover:bg-primary-500 text-white px-8 py-3 rounded-small font-bold tracking-wide transition-colors whitespace-nowrap">
+          Get Started For Free
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-neutral-950 border-t border-neutral-800 pt-16 pb-8 max-h-[500px]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+        <div class="col-span-1 md:col-span-1">
+          <div class="flex items-center gap-2 mb-6">
+            <i data-lucide="scan-text" class="text-primary-500 w-6 h-6"></i>
+            <span class="font-heading text-xl text-neutral-50 font-bold">LegacyLens</span>
+          </div>
+          <p class="text-neutral-500 text-sm leading-relaxed">
+            The world's most advanced OCR for historical handwriting. Preserving the past for the future.
+          </p>
+        </div>
+        
+        <div>
+          <h4 class="text-neutral-100 font-bold mb-4 uppercase text-xs tracking-widest">Product</h4>
+          <ul class="space-y-3 text-sm text-neutral-500">
+            <li><a href="#" class="hover:text-primary-400 transition-colors">Features</a></li>
+            <li><a href="#" class="hover:text-primary-400 transition-colors">Pricing</a></li>
+            <li><a href="#" class="hover:text-primary-400 transition-colors">API Documentation</a></li>
+            <li><a href="#" class="hover:text-primary-400 transition-colors">Integrations</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="text-neutral-100 font-bold mb-4 uppercase text-xs tracking-widest">Industries</h4>
+          <ul class="space-y-3 text-sm text-neutral-500">
+            <li><a href="#" class="hover:text-primary-400 transition-colors">Academic Research</a></li>
+            <li><a href="#" class="hover:text-primary-400 transition-colors">Legal & Government</a></li>
+            <li><a href="#" class="hover:text-primary-400 transition-colors">Genealogy</a></li>
+            <li><a href="#" class="hover:text-primary-400 transition-colors">Libraries</a></li>
+          </ul>
+        </div>
+        
+        <div>
+          <h4 class="text-neutral-100 font-bold mb-4 uppercase text-xs tracking-widest">Company</h4>
+          <ul class="space-y-3 text-sm text-neutral-500">
+            <li><a href="#" class="hover:text-primary-400 transition-colors">About Us</a></li>
+            <li><a href="#" class="hover:text-primary-400 transition-colors">Blog</a></li>
+            <li><a href="#" class="hover:text-primary-400 transition-colors">Careers</a></li>
+            <li><a href="#" class="hover:text-primary-400 transition-colors">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      
+      <div class="border-t border-neutral-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <p class="text-neutral-600 text-xs">© 2024 LegacyLens Inc. All rights reserved.</p>
+        <div class="flex gap-6">
+          <a href="#" class="text-neutral-600 hover:text-neutral-400"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+          <a href="#" class="text-neutral-600 hover:text-neutral-400"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
+          <a href="#" class="text-neutral-600 hover:text-neutral-400"><i data-lucide="github" class="w-4 h-4"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>
